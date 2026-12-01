@@ -136,13 +136,21 @@ namespace TestesFOILMinimalApi.Services
                 TotalPai: i.TotalPai
             )).ToList();
 
-            // Envia e-mail APENAS quando recalculamos/persistimos
-            await _email.SendRelatorioCategoriasAsync(
-                itens: itensEmail,
-                to: aluno.Email,
-                aluno: alunoEmail,
-                subjectPrefix: "Resultados Estilos Parentais"
-            );
+            // Envia e-mail APENAS quando recalculamos/persistimos.
+            // Falha no envio não pode impedir o aluno de ver o resultado já salvo.
+            try
+            {
+                await _email.SendRelatorioCategoriasAsync(
+                    itens: itensEmail,
+                    to: aluno.Email,
+                    aluno: alunoEmail,
+                    subjectPrefix: "Resultados Estilos Parentais"
+                );
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ResultadoService] Resultado salvo, mas o e-mail não foi enviado: {ex.Message}");
+            }
 
             return new ResultadoReadDto(alunoDto, resultadoCalculado);
         }
