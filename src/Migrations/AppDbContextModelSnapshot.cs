@@ -130,6 +130,258 @@ namespace TestesFOILMinimalApi.Migrations
                     b.ToTable("pergunta", (string)null);
                 });
 
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestaoAlternativaModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Ordem")
+                        .IsRequired()
+                        .HasColumnType("character(1)")
+                        .HasColumnName("ordem");
+
+                    b.Property<string>("Pergunta")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("pergunta");
+
+                    b.Property<Guid>("QuestaoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("questao_id");
+
+                    b.Property<bool>("RespostaCorreta")
+                        .HasColumnType("boolean")
+                        .HasColumnName("resposta_correta");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestaoId");
+
+                    b.ToTable("perguntas", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestaoAncoraModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short>("Dimensao")
+                        .HasColumnType("smallint")
+                        .HasColumnName("dimensao");
+
+                    b.Property<short>("Numero")
+                        .HasColumnType("smallint")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("Questao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("questao");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("questoes_ancora", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestaoModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short>("Dimensao")
+                        .HasColumnType("smallint")
+                        .HasColumnName("dimensao");
+
+                    b.Property<short>("Numero")
+                        .HasColumnType("smallint")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("Questao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("questao");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("questoes", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioAncoraModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short>("Curso")
+                        .HasColumnType("smallint")
+                        .HasColumnName("curso");
+
+                    b.Property<DateTime>("DataFinalizado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("data_finalizado")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hash");
+
+                    b.Property<short>("Idade")
+                        .HasColumnType("smallint")
+                        .HasColumnName("idade");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nome");
+
+                    b.Property<short>("Semestre")
+                        .HasColumnType("smallint")
+                        .HasColumnName("semestre");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("questionarios_ancora", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short>("Curso")
+                        .HasColumnType("smallint")
+                        .HasColumnName("curso");
+
+                    b.Property<DateTime>("DataFinalizado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("data_finalizado")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hash");
+
+                    b.Property<short>("Idade")
+                        .HasColumnType("smallint")
+                        .HasColumnName("idade");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nome");
+
+                    b.Property<short>("Semestre")
+                        .HasColumnType("smallint")
+                        .HasColumnName("semestre");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("questionarios", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioRespostaModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("QuestaoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("questao_id");
+
+                    b.Property<Guid>("QuestionarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("questionario_id");
+
+                    b.Property<Guid>("RespostaSelecionadaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resposta_selecionada");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestaoId");
+
+                    b.HasIndex("QuestionarioId");
+
+                    b.HasIndex("RespostaSelecionadaId");
+
+                    b.ToTable("respostas", (string)null);
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.RespostaAncoraModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<bool?>("QuestaoExtra")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("questao_extra");
+
+                    b.Property<Guid>("QuestaoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("questao_id");
+
+                    b.Property<Guid>("QuestionarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("questionario_id");
+
+                    b.Property<short>("ValorResposta")
+                        .HasColumnType("smallint")
+                        .HasColumnName("resposta_selecionada");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestaoId");
+
+                    b.HasIndex("QuestionarioId");
+
+                    b.ToTable("respostas_ancora", (string)null);
+                });
+
             modelBuilder.Entity("TestesFOILMinimalApi.Models.RespostaModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -210,6 +462,69 @@ namespace TestesFOILMinimalApi.Migrations
                     b.Navigation("CategoriaPergunta");
                 });
 
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestaoAlternativaModel", b =>
+                {
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestaoModel", "Questao")
+                        .WithMany("Alternativas")
+                        .HasForeignKey("QuestaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_perguntas_questoes");
+
+                    b.Navigation("Questao");
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioRespostaModel", b =>
+                {
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestaoModel", "Questao")
+                        .WithMany()
+                        .HasForeignKey("QuestaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_respostas_questoes");
+
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestionarioModel", "Questionario")
+                        .WithMany("Respostas")
+                        .HasForeignKey("QuestionarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_respostas_questionarios");
+
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestaoAlternativaModel", "RespostaSelecionada")
+                        .WithMany()
+                        .HasForeignKey("RespostaSelecionadaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_respostas_perguntas");
+
+                    b.Navigation("Questao");
+
+                    b.Navigation("Questionario");
+
+                    b.Navigation("RespostaSelecionada");
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.RespostaAncoraModel", b =>
+                {
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestaoAncoraModel", "Questao")
+                        .WithMany()
+                        .HasForeignKey("QuestaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_respostas_questoes_ancora");
+
+                    b.HasOne("TestesFOILMinimalApi.Models.QuestionarioAncoraModel", "Questionario")
+                        .WithMany("Respostas")
+                        .HasForeignKey("QuestionarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_respostas_questionario");
+
+                    b.Navigation("Questao");
+
+                    b.Navigation("Questionario");
+                });
+
             modelBuilder.Entity("TestesFOILMinimalApi.Models.RespostaModel", b =>
                 {
                     b.HasOne("TestesFOILMinimalApi.Models.AlunoModel", "Aluno")
@@ -258,6 +573,21 @@ namespace TestesFOILMinimalApi.Migrations
             modelBuilder.Entity("TestesFOILMinimalApi.Models.CategoriaPerguntaModel", b =>
                 {
                     b.Navigation("Perguntas");
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestaoModel", b =>
+                {
+                    b.Navigation("Alternativas");
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioAncoraModel", b =>
+                {
+                    b.Navigation("Respostas");
+                });
+
+            modelBuilder.Entity("TestesFOILMinimalApi.Models.QuestionarioModel", b =>
+                {
+                    b.Navigation("Respostas");
                 });
 #pragma warning restore 612, 618
         }

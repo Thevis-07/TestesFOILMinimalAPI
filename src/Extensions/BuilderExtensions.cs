@@ -60,6 +60,7 @@ namespace TestesFOILMinimalApi.Extensions
             });
 
             builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+            builder.Services.Configure<SmtpOptions>(EmailService.SmtpAncora, builder.Configuration.GetSection("SmtpAncora"));
 
             return builder;
         } 
@@ -71,6 +72,8 @@ namespace TestesFOILMinimalApi.Extensions
             builder.Services.AddScoped<IRespostaService, RespostaService>();
             builder.Services.AddScoped<IAlunoService, AlunoService>(); 
             builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IFormaMentisService, FormaMentisService>();
+            builder.Services.AddScoped<IAncoraService, AncoraService>();
 
 
 

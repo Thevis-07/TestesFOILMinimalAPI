@@ -8,23 +8,76 @@ using System.Text;
 using TestesFOILMinimalApi.Abstractions;
 using TestesFOILMinimalApi.Options;
 using TestesFOILMinimalApi.Dtos.Email;
+using TestesFOILMinimalApi.Enums;
+using static TestesFOILMinimalApi.Dtos.AncoraDto;
 using static TestesFOILMinimalApi.Dtos.Email.EmailDto;
 
 namespace TestesFOILMinimalApi.Services
 {
     public class EmailService : IEmailService
     {
+        public const string SmtpAncora = "Ancora";
+
         private readonly SmtpOptions _smtp;
+        private readonly SmtpOptions _smtpAncora;
         private readonly string _templatesPath;
 
-        public EmailService(IOptions<SmtpOptions> smtpOptions)
+        public EmailService(IOptionsMonitor<SmtpOptions> smtpOptions)
         {
-            _smtp = smtpOptions.Value;
+            _smtp = smtpOptions.CurrentValue;
             var envPassword = Environment.GetEnvironmentVariable("SMTP_PASSWORD");
             if (!string.IsNullOrWhiteSpace(envPassword))
                 _smtp.Password = envPassword;
 
+            // O teste Âncora envia por uma conta própria (seção "SmtpAncora"); sem ela, usa o SMTP padrão.
+            var ancora = smtpOptions.Get(SmtpAncora);
+            _smtpAncora = string.IsNullOrWhiteSpace(ancora.Host) ? _smtp : ancora;
+
             _templatesPath = Path.Combine(AppContext.BaseDirectory, "Files", "EmailTemplates");
+        }
+
+        public async Task SendResultadoAncoraAsync(ResultadoAncoraReadDto resultado, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(resultado.Email))
+                throw new ArgumentException("O e-mail do aluno deve ser informado.", nameof(resultado));
+
+            var dimensoes = resultado.Resultado
+                .Select(kv => (Dimensao: Enum.Parse<DimensaoAncora>(kv.Key), Pontos: kv.Value.ValorTotal))
+                .Where(x => AncoraEmailDto.Textos.ContainsKey(x.Dimensao))
+                .Select(x =>
+                {
+                    var t = AncoraEmailDto.Textos[x.Dimensao];
+                    return new AncoraEmailDto.DimensaoEmail(t.Titulo, t.Mensagem, t.Cor, x.Pontos);
+                })
+                .OrderByDescending(d => d.Pontos)
+                .ToList();
+
+            var model = new
+            {
+                nome = resultado.Nome,
+                idade = resultado.Idade,
+                curso = AncoraEmailDto.NomeCurso(resultado.Curso),
+                semestre_ou_egresso = AncoraEmailDto.SemestreOuEgresso(resultado.Semestre),
+                total = dimensoes.Sum(d => d.Pontos),
+                dimensoes
+            };
+
+            var html = await RenderTemplateAsync("resultado-ancora.sbnhtml", model, ct);
+
+            var sb = new StringBuilder()
+                .AppendLine($"Resultado — {resultado.Nome}")
+                .AppendLine();
+            foreach (var d in dimensoes)
+                sb.AppendLine($"{d.Titulo}: {d.Pontos}");
+            sb.AppendLine().AppendLine($"Total de pontos: {model.total}");
+
+            await SendHtmlAsync(
+                _smtpAncora,
+                resultado.Email,
+                "📄 Resultado do seu Questionário | Teste Âncoras de Carreiras",
+                html,
+                sb.ToString(),
+                ct);
         }
 
 
@@ -64,7 +117,7 @@ namespace TestesFOILMinimalApi.Services
             var textAlt = sb.ToString();
 
             var subject = $"{(string.IsNullOrWhiteSpace(subjectPrefix) ? "Resultado Estilos Parentais" : subjectPrefix)} — {aluno.nome}";
-            await SendHtmlAsync(to, subject, html, textAlt, ct);
+            await SendHtmlAsync(_smtp, to, subject, html, textAlt, ct);
         }
 
 
@@ -137,12 +190,12 @@ namespace TestesFOILMinimalApi.Services
             return new string(chars.ToArray());
         }
 
-        private async Task SendHtmlAsync(string to, string subject, string html, string? textAlt, CancellationToken ct)
+        private async Task SendHtmlAsync(SmtpOptions smtp, string to, string subject, string html, string? textAlt, CancellationToken ct)
         {
             try
             {
                 using var mail = new MailMessage();
-                mail.From = new MailAddress(_smtp.FromEmail, _smtp.FromName);
+                mail.From = new MailAddress(smtp.FromEmail, smtp.FromName);
                 mail.To.Add(to);
                 mail.Subject = subject;
 
@@ -154,10 +207,10 @@ namespace TestesFOILMinimalApi.Services
                 mail.AlternateViews.Add(plain);
                 mail.AlternateViews.Add(htmlView);
 
-                using var client = new SmtpClient(_smtp.Host, _smtp.Port)
+                using var client = new SmtpClient(smtp.Host, smtp.Port)
                 {
-                    EnableSsl = _smtp.UseStartTls,
-                    Credentials = new NetworkCredential(_smtp.User, _smtp.Password),
+                    EnableSsl = smtp.UseStartTls,
+                    Credentials = new NetworkCredential(smtp.User, smtp.Password),
                     DeliveryMethod = SmtpDeliveryMethod.Network
                 };
 

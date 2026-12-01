@@ -18,7 +18,9 @@ builder.Services.AddCors(options =>
 });
 
 var cs = Environment.GetEnvironmentVariable("POSTGRES_CS");
-Console.WriteLine($"Using connection string: {cs}");
+// Não exibir a senha do banco no log.
+var csLog = string.IsNullOrWhiteSpace(cs) ? "(vazia)" : new NpgsqlConnectionStringBuilder(cs) { Password = "***" }.ToString();
+Console.WriteLine($"Using connection string: {csLog}");
 
 try
 {
@@ -39,6 +41,8 @@ app.MapAlunoEndpoints();
 app.MapRespostaEndpoints();
 app.MapPerguntaEndpoints();
 app.MapResultadoEndpoints();
+app.MapFormaMentisEndpoints();
+app.MapAncoraEndpoints();
 app.UseCors();
 app.UseArchitectures();
 

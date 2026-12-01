@@ -13,6 +13,17 @@ public sealed class AppDbContext : DbContext
     public DbSet<ResultadoModel> Resultados => Set<ResultadoModel>();
     public DbSet<AlunoModel> Alunos => Set<AlunoModel>();
 
+    // Forma Mentis
+    public DbSet<QuestaoModel> Questoes => Set<QuestaoModel>();
+    public DbSet<QuestaoAlternativaModel> QuestaoAlternativas => Set<QuestaoAlternativaModel>();
+    public DbSet<QuestionarioModel> Questionarios => Set<QuestionarioModel>();
+    public DbSet<QuestionarioRespostaModel> QuestionarioRespostas => Set<QuestionarioRespostaModel>();
+
+    // Âncoras de Carreira
+    public DbSet<QuestaoAncoraModel> QuestoesAncora => Set<QuestaoAncoraModel>();
+    public DbSet<QuestionarioAncoraModel> QuestionariosAncora => Set<QuestionarioAncoraModel>();
+    public DbSet<RespostaAncoraModel> RespostasAncora => Set<RespostaAncoraModel>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
